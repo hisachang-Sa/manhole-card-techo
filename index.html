@@ -78,4 +78,36 @@ $('saveEdit').onclick=e=>{e.preventDefault();let c=data.find(x=>x.id===$('editId
 $('backup').onclick=()=>{let blob=new Blob([JSON.stringify({version:3,exportedAt:new Date().toISOString(),cards:data,giverNames},null,2)],{type:'application/json'}),a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download='manhole-card-backup.json';a.click();URL.revokeObjectURL(u)};$('restore').onclick=()=>$('file').click();$('file').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let j=JSON.parse(await f.text()),arr=Array.isArray(j)?j:j.cards;if(!Array.isArray(arr))throw Error();if(confirm('バックアップを読み込んで現在のデータと置き換える？')){data=arr.map(c=>({...c,copies:(c.copies||[]).map(cp=>({...cp,method:normalizeMethod(cp.method)}))}));if(Array.isArray(j.giverNames))giverNames=j.giverNames;else giverNames=[...new Set(data.flatMap(c=>(c.copies||[]).map(cp=>cp.giver).filter(Boolean)))];localStorage.setItem(KEY+'_givers',JSON.stringify(giverNames));save();alert('復元したよ！')}}catch(err){alert('バックアップファイルを読み込めなかったよ。')}e.target.value=''};
 render();$('giver').disabled=true;
 if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script><!-- トップへ戻るボタン -->
+<button id="backToTop" aria-label="トップへ戻る">↑</button>
+
+<style>
+#backToTop {
+  position: fixed;
+  right: 20px;
+  bottom: 25px;
+  width: 52px;
+  height: 52px;
+  border: none;
+  border-radius: 50%;
+  background: #555;
+  color: white;
+  font-size: 26px;
+  cursor: pointer;
+  display: none;
+  z-index: 9999;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+}
+</style>
+
+<script>
+const backToTop = document.getElementById('backToTop');
+
+window.addEventListener('scroll', () => {
+  backToTop.style.display = window.scrollY > 300 ? 'block' : 'none';
+});
+
+backToTop.addEventListener('click', () => {
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
 </script></body></html>
