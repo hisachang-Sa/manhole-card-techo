@@ -100,14 +100,48 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigat
 }
 </style>
 
+
 <script>
-const backToTop = document.getElementById('backToTop');
+(() => {
+  const button = document.getElementById('backToTop');
+  if (!button) return;
 
-window.addEventListener('scroll', () => {
-  backToTop.style.display = window.scrollY > 300 ? 'block' : 'none';
-});
+  let scrollTarget = document.scrollingElement;
 
-backToTop.addEventListener('click', () => {
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-});
-</script></body></html>
+  const updateButton = (event) => {
+    const target = event && event.target;
+
+    if (
+      target &&
+      target.nodeType === 1 &&
+      target !== document.body &&
+      target !== document.documentElement &&
+      target.scrollHeight > target.clientHeight + 5
+    ) {
+      scrollTarget = target;
+    }
+
+    const top = Math.max(
+      window.scrollY || 0,
+      document.documentElement.scrollTop || 0,
+      document.body.scrollTop || 0,
+      scrollTarget ? scrollTarget.scrollTop : 0
+    );
+
+    button.style.display = top > 300 ? 'block' : 'none';
+  };
+
+  document.addEventListener('scroll', updateButton, true);
+  window.addEventListener('scroll', updateButton, { passive: true });
+
+  button.addEventListener('click', () => {
+    if (scrollTarget && scrollTarget !== document.scrollingElement) {
+      scrollTarget.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  });
+
+  updateButton();
+})();
+</script>
